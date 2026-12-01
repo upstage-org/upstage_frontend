@@ -165,7 +165,6 @@ export default {
   move_up: "Subir",
   move_down: "Bajar",
   not_on_foyer: "no visible en el hogar",
-  pinned_stage: "Fijado en el hogar",
   email_notification: "Notificación de correo electrónico",
   system_configuration: "Configuración del sistema",
   stop_streaming: "Dehar de transmitir",

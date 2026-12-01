@@ -138,7 +138,6 @@ export default {
   move_up: "Lên",
   move_down: "Xuống",
   not_on_foyer: "không hiển thị ở tiền sảnh",
-  pinned_stage: "Đã ghim ở tiền sảnh",
   email_notification: "Thông báo qua email",
   system_configuration: "Cấu hình hệ thông",
   stop_streaming: "Ngừng phát trực tuyến",

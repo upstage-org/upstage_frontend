@@ -178,7 +178,6 @@ export default {
   move_up: "Move up",
   move_down: "Move down",
   not_on_foyer: "not visible on the foyer",
-  pinned_stage: "Pinned to the foyer",
   email_notification: "Email Notification",
   system_configuration: "System Configuration",
   stop_streaming: "Stop Streaming",
