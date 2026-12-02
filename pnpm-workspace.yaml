@@ -57,7 +57,8 @@ overrides:
   undici@<6.28.0: 6.28.0
   undici@5: 6.28.0
   undici@>=7.0.0 <7.29.0: 7.29.0
-  ws: ^8.20.1
+  # GHSA-37g9-w4hg-h9qr (memory exhaustion via unbounded automatic pongs), 2026-12-03
+  ws: ^8.23.0
   yaml@>=2.0.0 <2.8.3: 2.8.3
 
 # Upstream peer ranges lag behind our pinned toolchain (eslint 10, typescript 6, tailwindcss 4).
