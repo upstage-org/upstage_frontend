@@ -13,3 +13,7 @@ UpStage changes (GPL, like upstream):
 
 Labels, the picker order and the list of retired entries live in
 `src/services/speech/voice.ts`.
+
+After changing a voice or variant run `pnpm test:voices`: it renders every
+voice and variant on offer with this library in Chromium and measures the
+audio (no backend and no sound card needed).

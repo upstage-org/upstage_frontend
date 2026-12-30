@@ -26,6 +26,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
+    "test:voices": "playwright test --config playwright.voices.config.ts",
     "e2e": "pnpm exec tsx ./tests/e2e/run-e2e.ts test",
     "e2e:assets": "node tests/e2e/assets/generate.mjs",
     "e2e:setup": "pnpm exec tsx ./tests/e2e/run-e2e.ts test --project=setup",

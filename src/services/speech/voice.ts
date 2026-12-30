@@ -1,4 +1,4 @@
-import { AvatarVoice } from "models/studio";
+import type { AvatarVoice } from "models/studio";
 
 // Labels say what the voice is, not just "regional" (issue #1583). The keys
 // are meSpeak voice ids and are stored on avatars: never rename a key.
@@ -38,8 +38,10 @@ export const voices: { [key: string]: string } = {
 };
 
 // Voices that still play for avatars that already use them but are no longer
-// offered: Greek is silent or garbled on text in Greek script (measured
-// 2026-12-31: "καλημέρα." renders as silence).
+// offered. Greek does not read Greek script: on its own it is silent on most
+// words ("καλημέρα" renders as silence), and once an English voice has been
+// used in the tab it makes about three times too much sound for the word
+// (measured 2026-12-31, tests/voices).
 export const retiredVoices: string[] = ["el"];
 
 // "No voice" stays pinned at the top; the languages below it are sorted by
