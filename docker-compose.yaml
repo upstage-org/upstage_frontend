@@ -21,7 +21,7 @@ x-common-build: &common_build |
   RUN mkdir -p /usr/local/pnpm /usr/local/corepack/shims \
    && npm install -g corepack@latest \
    && corepack enable --install-directory /usr/local/corepack/shims \
-   && corepack prepare pnpm@12.6.0 --activate
+   && corepack prepare pnpm@12.31.0 --activate
 
   WORKDIR /usr/app
 
