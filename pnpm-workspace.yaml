@@ -69,10 +69,9 @@ overrides:
   # GHSA-37g9-w4hg-h9qr (memory exhaustion via unbounded automatic pongs), 2026-12-03
   ws: ^8.23.0
   yaml@>=2.0.0 <2.8.3: 2.8.3
-
-# Upstream peer ranges lag behind our pinned toolchain (eslint 10, typescript 6, tailwindcss 4).
-peerDependencyRules:
-  allowedVersions:
-    eslint: "10"
-    typescript: "6"
-    tailwindcss: "4"
+  # Upstream peer ranges lag behind our pinned toolchain (eslint 10, typescript 6,
+  # tailwindcss 4). ":peer" rewrites only the declared peer ranges; it replaces
+  # peerDependencyRules.allowedVersions, which pnpm 13 no longer reads.
+  eslint:peer: "10"
+  typescript:peer: "6"
+  tailwindcss:peer: "4"
