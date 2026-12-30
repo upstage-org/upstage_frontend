@@ -1,0 +1,46 @@
+# `pnpm depcheck`: dependencies nobody imports, and imports nobody declared.
+ignores:
+  # Used by tooling and config, not through an import in src/.
+  - "@types/*"
+  - "eslint-*"
+  - "@vue/eslint-config-*"
+  - "@typescript-eslint/*"
+  - vue-eslint-parser
+  - jsdom
+  - postcss
+  - autoprefixer
+  - "@tailwindcss/postcss" # postcss.config.cjs
+  - "@playwright/test"
+  - "@vitest/ui"
+  - "@vue/test-utils"
+  # Import aliases from tsconfig.json "paths". depcheck reads them as package
+  # names; keep this list in step with tsconfig.json.
+  - "@components"
+  - "@stores"
+  - "@services"
+  - "@views"
+  - "@utils"
+  - "@composables"
+  - "@hooks"
+  - "@components/*"
+  - "@stores/*"
+  - "@services/*"
+  - "@views/*"
+  - "@utils/*"
+  - "@composables/*"
+  - "@hooks/*"
+  - components
+  - composables
+  - utils
+  - services
+  - models
+  - views
+  - store
+  - hooks
+  - assets
+  - config
+  - apollo
+  - router
+  - layout
+  - styles
+  - i18n
