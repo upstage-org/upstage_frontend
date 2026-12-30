@@ -41,7 +41,7 @@ const { result, loading, refetch } = useQuery<StudioGraph>(gql`
 `);
 
 const voiceDescription = ({ voice }: VoiceGraph) => {
-  return `${voices[voice.voice!]} - ${variants[voice.variant]}`;
+  return `${voices[voice.voice!] ?? voice.voice} - ${variants[voice.variant] ?? voice.variant}`;
 };
 const keyword = ref("");
 const dataSource = computed(() => {

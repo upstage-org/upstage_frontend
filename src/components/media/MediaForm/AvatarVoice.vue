@@ -38,14 +38,17 @@ const handleVoicePicked = (voice: AvatarVoice) => {
       <a-select
         v-model:value="props.voice.voice"
         placeholder="No voice"
-        :options="getVoiceList()"
+        :options="getVoiceList(props.voice.voice)"
       />
       <VoicePicker @change="handleVoicePicked" />
     </div>
   </a-form-item>
   <template v-if="props.voice.voice">
     <a-form-item label="Variant" :label-col="{ span: 3 }" class="mb-2">
-      <a-select v-model:value="props.voice.variant" :options="getVariantList()" />
+      <a-select
+        v-model:value="props.voice.variant"
+        :options="getVariantList(props.voice.variant)"
+      />
     </a-form-item>
     <a-form-item label="Pitch" :label-col="{ span: 3 }" class="mb-2">
       <a-slider v-model:value="props.voice.pitch" />

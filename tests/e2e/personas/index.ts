@@ -6,7 +6,7 @@ export type House = "capulet" | "montague" | "prince" | "civic";
  * `avatarSpeak` in `src/services/speech/index.ts` reads. The outer `voice` is
  * the locale code from `src/services/speech/voice.ts` (`en/en`, `en/en-us`,
  * `en/en-rp`, `en/en-sc`, …); `variant` is one of `m1..m7` / `f1..f5` /
- * `croak` / `klatt*` / `whisper*`. Pitch tops out at 50, speed at 175,
+ * `croak` / `klatt` / `whisperf` / `whisperm` / … (see services/speech/voice.ts). Pitch tops out at 50, speed at 175,
  * amplitude at 100 (see `VoiceParameters.vue`).
  *
  * IMPORTANT: `avatarSpeak` short-circuits unless the placed avatar has a

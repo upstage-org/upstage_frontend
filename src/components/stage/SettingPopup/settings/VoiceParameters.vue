@@ -14,8 +14,6 @@ export default {
   setup: (props, { emit }) => {
     const stageStore = useStageStore();
     const currentAvatar = computed(() => stageStore.currentAvatar);
-    const voices = getVoiceList();
-    const variants = getVariantList();
     // Build a fresh reactive object from the canonical voice defaults
     // (pitch=50, speed=175, amplitude=50, variant="f1") merged with any
     // values already saved on the avatar. Two things matter here:
@@ -36,6 +34,9 @@ export default {
       ...getDefaultAvatarVoice(),
       ...source,
     });
+    // A retired voice or variant is listed only while this avatar still has it.
+    const voices = computed(() => getVoiceList(source.voice));
+    const variants = computed(() => getVariantList(source.variant));
     const test = ref("Welcome to UpStage!");
     const testVoice = () => {
       avatarSpeak({ voice: parameters }, test.value);
