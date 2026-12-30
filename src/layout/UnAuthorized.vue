@@ -5,7 +5,7 @@ import { defineAsyncComponent } from "vue";
 import { useConfigStore } from "@stores/pinia/config";
 import { storeToRefs } from "pinia";
 
-// Async chunks: these pull in Stripe.js + vue-stripe-js, which no public
+// Async chunks: these pull in the Stripe.js loader, which no public
 // page needs until someone opens the donate popup. Loading them after the
 // page has rendered keeps the ~200 KB Stripe bundle off the critical path.
 const DonationBar = defineAsyncComponent(() => import("components/payment/DonationBar.vue"));

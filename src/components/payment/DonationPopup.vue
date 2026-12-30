@@ -1,16 +1,28 @@
 <script>
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, shallowRef, watch } from "vue";
 import { useStageStore } from "@stores/pinia/stage";
 import Icon from "components/Icon.vue";
 import { paymentGraph } from "services/graphql";
 import { useMutation } from "services/graphql/composable";
 import { message } from "ant-design-vue";
-import { StripeElements, StripeElement } from "vue-stripe-js";
+import { loadStripe } from "@stripe/stripe-js/pure";
 import Turnstile from "vue-turnstile";
 import config from "config";
 
+// Stripe.js (the ~200 KB script from js.stripe.com) is fetched the first time
+// a donation form is shown, never on page load: the `/pure` entry point has no
+// import side effect. A failed load is not cached, so reopening retries.
+let stripePromise;
+const getStripe = () => {
+  stripePromise ??= loadStripe(config.STRIPE_KEY).catch((error) => {
+    stripePromise = undefined;
+    throw error;
+  });
+  return stripePromise;
+};
+
 export default {
-  components: { Icon, StripeElements, StripeElement, Turnstile },
+  components: { Icon, Turnstile },
   setup() {
     const stageStore = useStageStore();
     const isActive = computed(() => stageStore.donationPopup.isActive);
@@ -28,11 +40,57 @@ export default {
     const captchaToken = ref("");
     const captcha = ref(null);
 
+    // Stripe objects are kept out of Vue's reactivity (shallowRef): they are
+    // opaque handles into Stripe's iframe, not state.
+    const stripe = shallowRef();
+    const elements = shallowRef();
+    const paymentElement = shallowRef();
+    const paymentMount = ref(null);
+    const paymentReady = ref(false);
+
+    const destroyPaymentElement = () => {
+      paymentElement.value?.destroy();
+      paymentElement.value = undefined;
+      elements.value = undefined;
+      paymentReady.value = false;
+    };
+
     const resetPaymentState = () => {
+      destroyPaymentElement();
       clientSecret.value = undefined;
       captchaToken.value = "";
       captcha.value?.reset();
       loading.value = false;
+    };
+
+    // Mounts Stripe's Payment Element for the PaymentIntent behind `secret`.
+    const mountPaymentElement = async (secret) => {
+      destroyPaymentElement();
+      try {
+        const instance = await getStripe();
+        await nextTick();
+        // The popup may have been closed, or a newer secret issued, meanwhile.
+        if (clientSecret.value !== secret || !paymentMount.value) return;
+        if (!instance) throw new Error("Stripe is not available");
+        stripe.value = instance;
+        elements.value = instance.elements({
+          clientSecret: secret,
+          appearance: { theme: "flat" },
+        });
+        const element = elements.value.create("payment");
+        element.on("ready", () => {
+          paymentReady.value = true;
+        });
+        // Stripe could not show the form (bad or expired secret, blocked
+        // request): say so instead of leaving an empty box.
+        element.on("loaderror", (event) => {
+          message.error(event?.error?.message || "Failed to load the payment form");
+        });
+        element.mount(paymentMount.value);
+        paymentElement.value = element;
+      } catch (error) {
+        message.error(error?.message || "Failed to load the payment form");
+      }
     };
 
     const close = () => {
@@ -55,21 +113,6 @@ export default {
       donorName.value = "";
     };
 
-    const elementsComponent = ref();
-    const paymentComponent = ref();
-    const stripeOptions = ref({});
-    const elementsOptions = ref({
-      mode: "payment",
-      amount: 100,
-      currency: "usd",
-      appearance: { theme: "flat" },
-    });
-    const paymentElementOptions = ref({});
-
-    // Stripe.js is loaded by <StripeElements> (via `stripe-key`) the first
-    // time the popup opens with a client secret. The previous eager
-    // `loadStripe()` here pulled the 200 KB script on every public page.
-
     const { mutation: paymentSecret } = useMutation(paymentGraph.paymentSecret);
     const { mutation: generateReceiptMutation } = useMutation(paymentGraph.generateReceipt);
 
@@ -81,6 +124,10 @@ export default {
         }
       },
     );
+
+    watch(clientSecret, (secret) => {
+      if (secret) mountPaymentElement(secret);
+    });
 
     watch(
       () => [isActive.value, captchaToken.value],
@@ -115,34 +162,26 @@ export default {
     );
 
     const donateToUpstage = async () => {
+      if (!stripe.value || !elements.value) return;
       try {
         loading.value = true;
-        const stripeInstance = elementsComponent.value?.instance;
-        const elements = elementsComponent.value?.elements;
-
-        if (stripeInstance) {
-          const res = await elements.submit();
-          if (res.error) {
-            message.error(res.error.message);
-            return;
-          }
-          const { error } = await stripeInstance.confirmPayment({
-            elements,
-            clientSecret: clientSecret.value,
-            confirmParams: { return_url: window.location.href },
-            redirect: "if_required",
+        const { error } = await stripe.value.confirmPayment({
+          elements: elements.value,
+          confirmParams: { return_url: window.location.href },
+          redirect: "if_required",
+        });
+        if (error) {
+          // Card and validation errors carry a message meant for the donor.
+          const forDonor = error.type === "card_error" || error.type === "validation_error";
+          message.error(forDonor && error.message ? error.message : "Donate to UpStage failure!");
+        } else {
+          message.success("Donate to UpStage success!");
+          const donated = amount.value;
+          close();
+          stageStore.openReceiptPopup({
+            amount: donated,
+            date: new Date().toLocaleDateString(),
           });
-          loading.value = false;
-          if (error) {
-            message.error("Donate to UpStage failure!");
-          } else {
-            message.success("Donate to UpStage success!");
-            close();
-            stageStore.openReceiptPopup({
-              amount: amount.value,
-              date: new Date().toLocaleDateString(),
-            });
-          }
         }
       } catch (error) {
         message.error(error.message);
@@ -198,12 +237,8 @@ export default {
       amount,
       loading,
       donateToUpstage,
-      stripeKey: config.STRIPE_KEY,
-      stripeOptions,
-      elementsOptions,
-      paymentElementOptions,
-      elementsComponent,
-      paymentComponent,
+      paymentMount,
+      paymentReady,
       isReceiptPopupActive,
       isReceiptFormActive,
       donationDetails,
@@ -245,19 +280,7 @@ export default {
                 v-model="captchaToken"
                 :site-key="siteKey"
               />
-              <StripeElements
-                v-if="clientSecret"
-                ref="elementsComponent"
-                :stripe-key="stripeKey"
-                :instance-options="stripeOptions"
-                :elements-options="elementsOptions"
-              >
-                <StripeElement
-                  ref="paymentComponent"
-                  type="payment"
-                  :options="paymentElementOptions"
-                />
-              </StripeElements>
+              <div v-if="clientSecret" ref="paymentMount" data-testid="donation-payment"></div>
               <br />
               <div class="button-donate">
                 <button
@@ -265,7 +288,10 @@ export default {
                   type="submit"
                   :class="{ 'is-loading': loading }"
                   :disabled="
-                    loading || !clientSecret || (isProduction && !!siteKey && !captchaToken)
+                    loading ||
+                    !clientSecret ||
+                    !paymentReady ||
+                    (isProduction && !!siteKey && !captchaToken)
                   "
                 >
                   <span>Donate USD$ {{ amount }}</span>

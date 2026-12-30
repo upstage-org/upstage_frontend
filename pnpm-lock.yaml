@@ -203,6 +203,9 @@ importers:
       '@fortawesome/fontawesome-free':
         specifier: ^7.3.1
         version: 7.3.1
+      '@stripe/stripe-js':
+        specifier: ^10.5.1
+        version: 10.5.1
       '@tiptap/extension-image':
         specifier: 3.31.3
         version: 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
@@ -317,9 +320,6 @@ importers:
       vue-slicksort:
         specifier: 2.0.5
         version: 2.0.5(vue@3.5.43(typescript@6.0.3))
-      vue-stripe-js:
-        specifier: 2.0.2
-        version: 2.0.2
       vue-turnstile:
         specifier: 1.0.11
         version: 1.0.11(vue@3.5.43(typescript@6.0.3))
@@ -1287,8 +1287,8 @@ packages:
   '@simonwep/pickr@1.8.2':
     resolution: {integrity: sha512-/l5w8BIkrpP6n1xsetx9MWPWlU6OblN5YgZZphxan0Tq4BByTCETL6lyIeY8lagalS2Nbt4F2W034KHLIiunKA==}
 
-  '@stripe/stripe-js@5.10.0':
-    resolution: {integrity: sha512-PTigkxMdMUP6B5ISS7jMqJAKhgrhZwjprDqR1eATtFfh0OpKVNp110xiH+goeVdrJ29/4LeZJR4FaHHWstsu0A==}
+  '@stripe/stripe-js@10.5.1':
+    resolution: {integrity: sha512-tDWLuYzdwr6r4nFHFPz8M29NZJ6Q0UhJmuqN8+nsWIWCXw29np/7xlmB5P3PC2XEwPbkr7Kf6FTzPV696Umr0g==}
     engines: {node: '>=12.16'}
 
   '@tailwindcss/node@4.3.3':
@@ -4374,10 +4374,6 @@ packages:
     peerDependencies:
       vue: '>=3.0.0'
 
-  vue-stripe-js@2.0.2:
-    resolution: {integrity: sha512-tYDUw0zzXfo7kTTyTAFYCDZP7BPq1TM5mAgCRcjcLg7IgUiJlSBcnReDoCCZ6RDhSjFC4Yl5hwKO5Zs38fV63A==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
-
   vue-tsc@3.3.11:
     resolution: {integrity: sha512-gOb0B9rtU2+f1dszwPqSH5kAieIF9ReeLhD3kSRNHv5WZZUQz/JdVXW0RTdqhNTMlQkqKzrTTviqKr/4FYZraQ==}
     hasBin: true
@@ -5235,7 +5231,7 @@ snapshots:
       core-js: 3.50.0
       nanopop: 2.4.2
 
-  '@stripe/stripe-js@5.10.0': {}
+  '@stripe/stripe-js@10.5.1': {}
 
   '@tailwindcss/node@4.3.3':
     dependencies:
@@ -8622,10 +8618,6 @@ snapshots:
   vue-slicksort@2.0.5(vue@3.5.43(typescript@6.0.3)):
     dependencies:
       vue: 3.5.43(typescript@6.0.3)
-
-  vue-stripe-js@2.0.2:
-    dependencies:
-      '@stripe/stripe-js': 5.10.0
 
   vue-tsc@3.3.11(typescript@6.0.3):
     dependencies:
